@@ -43,7 +43,7 @@ Frontend design guidance and Vercel React Best Practices informed the implementa
 
 ## Public data and failure states
 
-Pages receive validated public data at build time. The homepage additionally refreshes GitHub repository/release data and Discord invite counts through anonymous browser requests. No token or API credentials are sent to the browser. The CSP permits these two public API origins.
+Pages receive validated public data at build time. The download page checks the latest stable release on each visit and uses its uploaded installers. The homepage additionally refreshes GitHub repository/release data and Discord invite counts through anonymous browser requests. No token or API credentials are sent to the browser. The CSP permits these two public API origins.
 
 GitHub sources are limited to RefractMC/Refract_MC repository metadata, published releases, latest release, and contributors. Release assets use validated browser_download_url values. Architectures come from actual filenames; a missing installer has no invented replacement link. A failed latest-release request shows the official releases page and disables unavailable package choices.
 
@@ -51,7 +51,7 @@ The homepage total includes all uploaded assets across public releases, includin
 
 Discord uses the supplied public invite and optional public widget. If both APIs fail or the widget is disabled, the official invite remains available and public counts are hidden. No bot or private content is involved.
 
-Build requests are cached within the build. Requests time out after eight seconds and do not retry rate limits. The homepage labels successful live refreshes with their check time; failures retain dated build snapshots for release/repository data and hide stale Discord presence counts. Other routes retain labeled build snapshots.
+Build requests are cached within the build. Requests time out after eight seconds and do not retry rate limits. The homepage labels successful live refreshes with their check time; failures retain dated build snapshots for release/repository data and hide stale Discord presence counts. The download page also retains its dated build snapshot if the live check fails.
 
 ### Environment
 
@@ -87,7 +87,7 @@ This is a static site. Deploy dist/ with the build command pnpm build.
 - **Cloudflare Pages:** use Node 24, pnpm build, and dist as the output folder. Generated _headers is supported.
 - **GitHub Pages:** the existing workflow is preserved and rebuilds every six hours. GitHub Pages cannot apply _headers; the generated meta CSP still applies, while response-only headers require a host or proxy that supports them.
 
-A rebuild refreshes static public data and release-note routes; homepage data also refreshes in the browser. No live server endpoint or external service change is required. The canonical origin remains https://refractmc.net. Update site metadata and Astro's site setting together if previewing under a different production domain.
+A rebuild refreshes static public data and release-note routes; homepage and download data also refresh in the browser. No live server endpoint or external service change is required. The canonical origin remains https://refractmc.net. Update site metadata and Astro's site setting together if previewing under a different production domain.
 
 No production deployment or push is part of this local implementation.
 

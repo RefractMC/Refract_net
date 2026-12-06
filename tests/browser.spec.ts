@@ -48,6 +48,44 @@ test.afterEach(async ({ page }) => {
   expect(browserErrors.get(page), "No browser exceptions, console errors, or unexpected external requests").toEqual([]);
 });
 
+test("download page refreshes release details and installer choices together", async ({ page }) => {
+  const repo = "https://github.com/RefractMC/Refract_MC";
+  const tag = "v99.0.0";
+  const name = "Refract-Windows-x64.exe";
+  const assetUrl = `${repo}/releases/download/${tag}/${name}`;
+  await page.route("https://api.github.com/repos/RefractMC/Refract_MC/releases/latest", route =>
+    route.fulfill({ json: {
+      id: 99, tag_name: tag, name: tag, body: "", published_at: "2030-01-02T00:00:00Z",
+      html_url: `${repo}/releases/tag/${tag}`, draft: false, prerelease: false,
+      assets: [{ id: 100, name, state: "uploaded", size: 2097152, download_count: 0, browser_download_url: assetUrl }]
+    } })
+  );
+  await visit(page, "/download/");
+  await expect(page.locator("[data-download-version]")).toHaveText("Refract 99.0.0");
+  await expect(page.locator("[data-download-date]")).toHaveText("Released January 2, 2030");
+  await expect(page.getByRole("link", { name: "Release notes", exact: true })).toHaveAttribute("href", `${repo}/releases/tag/${tag}`);
+  await page.getByRole("tab", { name: "Windows" }).click();
+  await expect(page.getByRole("link", { name: "Download Windows installer EXE x64" })).toHaveAttribute("href", assetUrl);
+  await expect(page.getByText(/Windows · x64 · EXE · 2\.0 MB/)).toBeVisible();
+  await page.getByRole("tab", { name: "macOS" }).click();
+  await expect(page.getByRole("button", { name: "Currently unavailable" })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "All release assets" })).toHaveAttribute("href", `${repo}/releases/tag/${tag}`);
+});
+
+test("download page preserves its build snapshot on a failed live check", async ({ page }) => {
+  let version = "";
+  let notes = "";
+  await page.route("https://api.github.com/repos/RefractMC/Refract_MC/releases/latest", async route => {
+    version = await page.locator("[data-download-version]").innerText();
+    notes = (await page.locator("[data-download-notes]").getAttribute("href"))!;
+    await route.fulfill({ json: { draft: true } });
+  });
+  await visit(page, "/download/");
+  await expect(page.locator("[data-download-status]")).toContainText("Live release check unavailable.");
+  await expect(page.locator("[data-download-version]")).toHaveText(version);
+  await expect(page.locator("[data-download-notes]")).toHaveAttribute("href", notes);
+});
+
 async function visit(page: Page, route: string) {
   const response = await page.goto(route, { waitUntil: "networkidle" });
   expect(response?.status(), `${route} responds successfully`).toBe(200);

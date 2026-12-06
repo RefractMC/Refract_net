@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Download as ArrowDownToLine, Computer as Monitor, Laptop, Terminal, ArrowUpRight, InfoCircle as Info, IconoirProvider } from "iconoir-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import type { DownloadData, DownloadItem, PlatformKey } from "@/data/downloads";
+import { formatReleaseDate, mapReleaseDownloads, type DownloadData, type DownloadItem, type PlatformKey } from "@/data/downloads";
+import { fetchLatestRelease } from "@/scripts/public-api";
 
 const platforms = [
   { key: "windows", label: "Windows", icon: Monitor, note: "Match the installer architecture to your processor under Settings → System → About." },
@@ -15,9 +16,33 @@ const expected: Record<string, { name: string; format: string; architecture: str
   linux: [{ name: "AppImage", format: "AppImage", architecture: "x64", detail: "Portable Linux · x64" }, { name: "Debian package", format: "DEB", architecture: "x64", detail: "Debian / Ubuntu · x64" }, { name: "RPM package", format: "RPM", architecture: "x64", detail: "Fedora / RHEL · x64" }]
 };
 
-export default function DownloadSelector({ data }: { data: DownloadData }) {
+export default function DownloadSelector({ data: snapshot }: { data: DownloadData }) {
+  const [data, setData] = useState(snapshot);
   const [platform, setPlatform] = useState("windows");
   const [detected, setDetected] = useState<string | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    const status = document.querySelector("[data-download-status]");
+    fetchLatestRelease().then(release => {
+      if (!mounted) return;
+      const checked = new Date();
+      const latest = mapReleaseDownloads(release, checked.toISOString());
+      setData(latest);
+      const version = document.querySelector("[data-download-version]");
+      const date = document.querySelector<HTMLElement>("[data-download-date]");
+      const notes = document.querySelector<HTMLAnchorElement>("[data-download-notes]");
+      if (version) version.textContent = `Refract ${latest.version}`;
+      if (date) {
+        date.textContent = `Released ${formatReleaseDate(latest.releasedAt)}`;
+        date.hidden = false;
+      }
+      if (notes) notes.href = latest.releaseUrl;
+      if (status) status.textContent = `Installer links and sizes checked against GitHub on ${checked.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC.`;
+    }).catch(() => {
+      if (mounted && status) status.append(" Live release check unavailable.");
+    });
+    return () => { mounted = false; };
+  }, []);
   useEffect(() => {
     // Detect only the OS family; browser user-agent data does not reliably reveal CPU architecture.
     const ua = navigator.userAgent;

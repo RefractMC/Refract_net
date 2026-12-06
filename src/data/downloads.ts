@@ -25,6 +25,10 @@ const formatSize = (bytes: number) => bytes >= 1024 * 1024
   ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
+export const formatReleaseDate = (date: string) => new Date(date).toLocaleDateString("en-US", {
+  month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+});
+
 function itemFromAsset(asset: ReleaseAsset, name: string, context: string): DownloadItem {
   const architecture = asset.architecture === "unknown" ? "Architecture unspecified" : asset.architecture;
   return { name, detail: `${context} · ${architecture} · ${asset.format}`, size: formatSize(asset.size), href: asset.url,

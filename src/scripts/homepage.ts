@@ -2,19 +2,13 @@ import { parseRelease, type Release } from "../data/project";
 import { mapReleaseDownloads } from "../data/downloads";
 import { parseDiscordInvite } from "../data/discord";
 import { isRecord, isCount } from "../data/github";
+import { fetchLatestRelease, request } from "./public-api";
 
 const API = "https://api.github.com/repos/RefractMC/Refract_MC";
 const REPO = "https://github.com/RefractMC/Refract_MC";
 const format = (value: number) => value.toLocaleString("en-US");
 const timestamp = () => new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const setText = (selector: string, text: string) => document.querySelectorAll(selector).forEach(element => { element.textContent = text; });
-
-/** Anonymous public requests only. No tokens or server environment enter this path. */
-async function request(url: string): Promise<unknown> {
-  const response = await fetch(url, { credentials: "omit", redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`Public API unavailable (${response.status})`);
-  return response.json();
-}
 
 /** Never describe a partial page of releases as an all-time total. */
 export async function fetchTotalReleaseDownloads(fetchJson: (url: string) => Promise<unknown> = request): Promise<number> {
@@ -70,9 +64,7 @@ function updateRelease(release: Release) {
 export async function refreshHomepage() {
   configurePrimaryDownload();
   // Each data source fails independently; server-rendered, dated data remains usable.
-  const latest = request(`${API}/releases/latest`).then(raw => {
-    const { release, complete } = parseRelease(raw);
-    if (!release || release.prerelease || !complete) throw new Error("Invalid latest release");
+  const latest = fetchLatestRelease().then(release => {
     updateRelease(release);
     return release;
   }).catch(() => {
