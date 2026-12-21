@@ -37,7 +37,7 @@ The production build generates dist/ and a hash-based Content Security Policy. S
 - **Geist:** locally bundled variable fonts.
 - **Lucide:** consistent interface icons.
 - **Playwright, axe, Vitest, Lighthouse:** browser, accessibility, data, and performance verification.
-- **Marked + sanitize-html:** upstream release notes are sanitized before rendering.
+- **sanitize-html:** release notes come from GitHub as rendered HTML, with PR and contributor links, and are sanitized before rendering.
 
 Frontend design guidance and Vercel React Best Practices informed the implementation. Context7, Code Reviewer, Security Compliance, and Playwright MCP are not connected in this session; current official documentation, direct source review, and the installed Playwright runner cover the work here. This does not claim those plugins are installed or that compliance has been certified.
 

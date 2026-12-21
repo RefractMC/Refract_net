@@ -12,7 +12,7 @@ function asset(id = 1, name = "Refract-Windows-x64.exe", downloadCount = 12) {
 }
 
 function release(id = 1, assets = [asset(id)]) {
-  return { id, tag_name: "v2.0.0", name: "Version 2", body: "Verified notes", draft: false, prerelease: false,
+  return { id, tag_name: "v2.0.0", name: "Version 2", body_html: "<p>Verified notes</p>", draft: false, prerelease: false,
     published_at: "2026-08-01T12:00:00Z", html_url: `${REPO}/releases/tag/v2.0.0`, assets };
 }
 
@@ -113,6 +113,14 @@ describe("validated release and download data", () => {
     expect(parsed.release?.assets).toHaveLength(1);
     expect(parseRelease({ ...payload, html_url: "javascript:alert(1)" }).release).toBeNull();
     expect(parseRelease({ ...payload, published_at: "not a date" }).release).toBeNull();
+    expect(parseRelease({ ...payload, body_html: 42 }).release).toBeNull();
+  });
+
+  it("parses the browser's plain JSON release without rendered notes", async () => {
+    const { parseRelease } = await import("../src/data/project");
+    const { body_html: _, ...plain } = release();
+    expect(parseRelease({ ...plain, body: "Notes" }).release?.bodyHtml).toBe("");
+    expect(parseRelease(release()).release?.bodyHtml).toBe("<p>Verified notes</p>");
   });
 
   it("does not replace missing platforms and never gives ARM AppImages to Steam Deck", async () => {

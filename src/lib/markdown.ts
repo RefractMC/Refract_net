@@ -1,10 +1,11 @@
-import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 
-/** Release notes are untrusted upstream Markdown. Never inject their raw HTML. */
-export function renderReleaseNotes(markdown: string): string {
-  const parsed = marked.parse(markdown, { async: false, gfm: true });
-  return sanitizeHtml(parsed, {
+/**
+ * Release notes arrive as GitHub's rendered HTML, which already links #N and @login.
+ * The HTML is still untrusted upstream input, so only the allowed markup is kept.
+ */
+export function renderReleaseNotes(html: string): string {
+  return sanitizeHtml(html, {
     allowedTags: ["p", "br", "hr", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "strong", "em", "del", "blockquote", "pre", "code", "a", "table", "thead", "tbody", "tr", "th", "td"],
     allowedAttributes: { a: ["href", "rel"], code: ["class"] },
     allowedSchemes: ["https", "http"],

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fetchTotalReleaseDownloads } from "../src/scripts/homepage";
 const repo = "https://github.com/RefractMC/Refract_MC";
 const asset = (id: number, name: string, count: number) => ({ id, name, state: "uploaded", size: 100, download_count: count, browser_download_url: `${repo}/releases/download/v1.0.0/${name}` });
-const release = (id: number, assets: ReturnType<typeof asset>[]) => ({ id, tag_name: "v1.0.0", name: "Release", body: "", published_at: "2026-01-01T00:00:00Z", draft: false, prerelease: false, html_url: `${repo}/releases/tag/v1.0.0`, assets });
+const release = (id: number, assets: ReturnType<typeof asset>[]) => ({ id, tag_name: "v1.0.0", name: "Release", body_html: "", published_at: "2026-01-01T00:00:00Z", draft: false, prerelease: false, html_url: `${repo}/releases/tag/v1.0.0`, assets });
 
 describe("live homepage release totals", () => {
   it("includes updater files and deduplicates overlapping pages", async () => {

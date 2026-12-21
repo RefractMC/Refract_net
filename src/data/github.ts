@@ -49,7 +49,7 @@ async function requestJson(url: string, service: "github" | "discord"): Promise<
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8_000);
   const headers: Record<string, string> = service === "github"
-    ? { Accept: "application/vnd.github+json", "User-Agent": "Refract-Website", "X-GitHub-Api-Version": "2026-03-10" }
+    ? { Accept: "application/vnd.github.html+json", "User-Agent": "Refract-Website", "X-GitHub-Api-Version": "2026-03-10" }
     : { Accept: "application/json" };
   const token = service === "github" ? import.meta.env.GITHUB_TOKEN : undefined;
   if (token) headers.Authorization = `Bearer ${token}`;
