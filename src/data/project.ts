@@ -19,7 +19,7 @@ export interface Release {
   tag: string;
   version: string;
   name: string;
-  body: string;
+  bodyHtml: string;
   publishedAt: string;
   url: string;
   prerelease: boolean;
@@ -75,13 +75,14 @@ function parseAsset(value: unknown, tag: string): ReleaseAsset | null {
   };
 }
 
+/** Browser requests use plain JSON and leave out body_html. Only build-time pages show the notes. */
 export function parseRelease(value: unknown): { release: Release | null; complete: boolean } {
   if (!isRecord(value)) return { release: null, complete: false };
   if (value.draft === true) return { release: null, complete: true };
   if (value.draft !== false || typeof value.prerelease !== "boolean" || !isCount(value.id) ||
       typeof value.tag_name !== "string" || !value.tag_name.trim() ||
       typeof value.published_at !== "string" || !Number.isFinite(Date.parse(value.published_at)) ||
-      !Array.isArray(value.assets) || !(typeof value.body === "string" || value.body === null) ||
+      !Array.isArray(value.assets) || !(value.body_html === undefined || typeof value.body_html === "string" || value.body_html === null) ||
       !(typeof value.name === "string" || value.name === null) ||
       !isSafeUrl(value.html_url, "github.com", `/RefractMC/Refract_MC/releases/tag/${encodeURIComponent(value.tag_name)}`) ||
       new URL(value.html_url).search) return { release: null, complete: false };
@@ -102,7 +103,7 @@ export function parseRelease(value: unknown): { release: Release | null; complet
     release: {
       id: value.id, slug: `${value.tag_name.replace(/[^a-zA-Z0-9._-]/g, "-")}-${value.id}`,
       tag: value.tag_name, version: value.tag_name.replace(/^v(?=\d)/i, ""),
-      name: value.name || value.tag_name, body: value.body ?? "", publishedAt: value.published_at,
+      name: value.name || value.tag_name, bodyHtml: value.body_html ?? "", publishedAt: value.published_at,
       url: value.html_url, prerelease: value.prerelease, assets
     }
   };
